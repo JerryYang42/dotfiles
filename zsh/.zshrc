@@ -1271,9 +1271,10 @@ function idea() {
 
 # Zscaler                                                                   {{{1
 # ==============================================================================
-export SSL_CERT_FILE=~/zscalar/ZscalerRootCertificate-2048-SHA256.crt
+# export SSL_CERT_FILE=~/zscalar/ZscalerRootCertificate-2048-SHA256.crt
 # export SSL_CERT_FILE=/usr/local/etc/openssl@3/certs
 # export SSL_CERT_FILE="${SSL_CERT_FILE}"        # openssl
+export SSL_CERT_FILE=/etc/ssl/cert.pem           # macOS CA bundle; required by "uv sync" talking to rtfactory
 # export REQUESTS_CA_BUNDLE="${SSL_CERT_FILE}"   # requests
 # export AWS_CA_BUNDLE="${SSL_CERT_FILE}"        # botocore
 # export CURL_CA_BUNDLE="${SSL_CERT_FILE}"       # curl
@@ -1281,7 +1282,7 @@ export SSL_CERT_FILE=~/zscalar/ZscalerRootCertificate-2048-SHA256.crt
 export NODE_EXTRA_CA_CERTS=$HOME/ca-certs/Zscaler-Root-CA.pem    # node, required by Claude Code
 
 # This tells uv to use the system keychain for SSL verification where the ZScaler certificate is already installed
-export UV_NATIVE_TLS=true                        # uv
+export UV_SYSTEM_CERTS=true                        # uv
 
 
 function install-zscaler-cert-to-jdk() {
