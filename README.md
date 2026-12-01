@@ -21,6 +21,9 @@ needs to be linked.
   `bootstrap.sh` so they get symlinked.
 - `claude/` holds the Claude Code config worth version controlling
   (`CLAUDE.md`, `CodeGraph.md`, `RTK.md`, `settings.json`, custom `skills/`).
+- `gh-ailabel/` is a local GitHub CLI extension (`gh ailabel <tag>`); `bootstrap.sh`
+  installs it with `gh extension install .`. Its zsh completion lives in
+  `zsh/agent.d/gh-ailabel.zsh`. See `gh-ailabel/README.md`.
 - Zsh plugin/agent config follows a conf.d pattern: add one file per plugin under
   `zsh/agent.d/<plugin>.zsh`. Every `*.zsh` file there is sourced automatically by
   `zsh/.zshrc` — no changes to `.zshrc` needed.
