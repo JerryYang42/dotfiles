@@ -1273,8 +1273,8 @@ function idea() {
 # ==============================================================================
 # export SSL_CERT_FILE=~/zscalar/ZscalerRootCertificate-2048-SHA256.crt
 # export SSL_CERT_FILE=/usr/local/etc/openssl@3/certs
-# export SSL_CERT_FILE="${SSL_CERT_FILE}"        # openssl
-export SSL_CERT_FILE=/etc/ssl/cert.pem           # macOS CA bundle; required by "uv sync" talking to rtfactory
+# export SSL_CERT_FILE=/etc/ssl/cert.pem         # macOS system CA bundle
+export SSL_CERT_FILE=$HOME/.certs/all.pem        # macOS CA bundle + Zscaler; required by "uv sync" talking to rtfactory and pythonhosted
 # export REQUESTS_CA_BUNDLE="${SSL_CERT_FILE}"   # requests
 # export AWS_CA_BUNDLE="${SSL_CERT_FILE}"        # botocore
 # export CURL_CA_BUNDLE="${SSL_CERT_FILE}"       # curl
