@@ -131,3 +131,13 @@ create-links-for-files $HOME/.claude        "$CLAUDE_FILES[@]"
 create-links-for-files $HOME/.claude/skills "$CLAUDE_SKILL_DIRS[@]"
 
 create-links-for-files-at-path ~/Library/Application\ Support/k9s k9s
+
+# gh extensions                                                             {{{1
+# ==============================================================================
+
+# gh-ailabel is installed from this checkout (symlinked, so edits apply live)
+if command -v gh >/dev/null && ! gh extension list 2>/dev/null | grep -q 'gh ailabel'; then
+    (cd gh-ailabel && gh extension install . >/dev/null) \
+        && msg_success "Installed: gh extension ailabel" \
+        || msg_error "Error:   could not install gh extension ailabel"
+fi

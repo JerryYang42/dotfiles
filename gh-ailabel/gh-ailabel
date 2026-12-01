@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# gh-ailabel: GitHub CLI extension to add an AI-usage label to a pull request.
+#
+# Usage:
+#   gh ailabel <no-ai|ai-assisted|sdd> [pr-number-or-url]
+#   gh ailabel --completion <bash|zsh|fish>    # print a shell completion script
+#
+# If no PR is given, the PR for the current branch is used.
+# The three labels are mutually exclusive: adding one removes the others.
+# Install: gh extension install <owner>/gh-ailabel   (or, from this directory: gh extension install .)
+
+set -euo pipefail
+
+VALID_TAGS=("no-ai" "ai-assisted" "sdd")
+
+usage() {
+  echo "Usage: gh ailabel <$(IFS='|'; echo "${VALID_TAGS[*]}")> [pr-number-or-url]" >&2
+  echo "       gh ailabel --completion <bash|zsh|fish>" >&2
+  exit 1
+}
+
+# Print a completion script that extends gh's own completion.
+# Load it AFTER gh's completion (`gh completion -s <shell>`), because it wraps it.
+print_completion() {
+  local tags="${VALID_TAGS[*]}"
+  case "${1:-}" in
+    bash)
+      cat <<'EOF' | sed "s/@TAGS@/$tags/g"
+_gh_ailabel_complete() {
+  if [[ "${COMP_WORDS[1]:-}" == "ailabel" ]]; then
+    COMPREPLY=()
+    # Only the first argument (the tag) is completed
+    if (( COMP_CWORD == 2 )); then
+      COMPREPLY=($(compgen -W "@TAGS@" -- "${COMP_WORDS[COMP_CWORD]}"))
+    fi
+    return 0
+  fi
+  # Everything else: defer to gh's own completion
+  if declare -F __start_gh >/dev/null; then
+    __start_gh "$@"
+  fi
+}
+complete -o default -F _gh_ailabel_complete gh
+EOF
+      ;;
+    zsh)
+      cat <<'EOF' | sed "s/@TAGS@/$tags/g"
+_gh_ailabel_complete() {
+  if [[ "${words[2]:-}" == "ailabel" ]]; then
+    if (( CURRENT == 3 )); then
+      local -a tags=(@TAGS@)
+      _describe 'tag' tags
+    fi
+    return
+  fi
+  # Everything else: defer to gh's own completion
+  _gh "$@"
+}
+compdef _gh_ailabel_complete gh
+EOF
+      ;;
+    fish)
+      cat <<'EOF' | sed "s/@TAGS@/$tags/g"
+complete -c gh -f \
+  -n '__fish_seen_subcommand_from ailabel; and test (count (commandline -opc)) -eq 2' \
+  -a '@TAGS@'
+EOF
+      ;;
+    *)
+      echo "error: --completion requires one of: bash, zsh, fish" >&2
+      exit 1
+      ;;
+  esac
+}
+
+if [[ "${1:-}" == "--completion" ]]; then
+  print_completion "${2:-}"
+  exit 0
+fi
+
+[[ $# -ge 1 && $# -le 2 ]] || usage
+
+tag="$1"
+pr="${2:-}"
+
+valid=false
+for t in "${VALID_TAGS[@]}"; do
+  [[ "$t" == "$tag" ]] && valid=true
+done
+if ! $valid; then
+  echo "error: invalid tag '$tag'. Choose one of: ${VALID_TAGS[*]}" >&2
+  exit 1
+fi
+
+# Resolve the PR (current branch's PR if none given)
+if ! pr_number=$(gh pr view ${pr:+"$pr"} --json number --jq .number 2>/dev/null); then
+  echo "error: could not find a pull request${pr:+ for '$pr'}" >&2
+  exit 1
+fi
+
+# Make sure the label exists in the repo
+if ! gh label list --limit 200 --json name --jq '.[].name' | grep -qx "$tag"; then
+  gh label create "$tag" --description "AI usage: $tag" >/dev/null
+  echo "Created label '$tag'"
+fi
+
+# Remove the other AI-usage labels (ignore if not present)
+remove_args=()
+for t in "${VALID_TAGS[@]}"; do
+  [[ "$t" != "$tag" ]] && remove_args+=(--remove-label "$t")
+done
+
+gh pr edit "$pr_number" --add-label "$tag" "${remove_args[@]}" >/dev/null
+echo "PR #$pr_number tagged: $tag"
