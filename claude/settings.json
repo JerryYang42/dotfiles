@@ -5,18 +5,6 @@
       "mcp__codegraph__*"
     ]
   },
-  "enabledPlugins": {
-    "superpowers@claude-plugins-official": false
-  },
-  "extraKnownMarketplaces": {
-    "saip-orion-plugins": {
-      "source": {
-        "source": "directory",
-        "path": "/Users/yangj8/Developer/elsevier-research/deng/deng-ai-plugin-marketplace"
-      }
-    }
-  },
-  "effortLevel": "high",
   "hooks": {
     "PreToolUse": [
       {
@@ -29,5 +17,23 @@
         ]
       }
     ]
-  }
+  },
+  "enabledPlugins": {
+    "superpowers@claude-plugins-official": false
+  },
+  "extraKnownMarketplaces": {
+    "saip-orion-plugins": {
+      "source": {
+        "source": "directory",
+        "path": "/Users/yangj8/Developer/elsevier-research/deng/deng-ai-plugin-marketplace"
+      }
+    }
+  },
+  "effortLevel": "high",
+  "modelSettings": {
+    "claude-sonnet-5-5": {
+      "effortLevel": "high"
+    }
+  },
+  "model": "opus"
 }
